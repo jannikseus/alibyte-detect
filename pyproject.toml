@@ -3,7 +3,7 @@ requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "alibyte-detect"
+name = "alibi-detect"
 version = '0.12.0'
 description = "Algorithms for outlier detection, concept drift and metrics."
 readme = "README.md"
