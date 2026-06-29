@@ -125,7 +125,7 @@ def test_save_model_tf(data, model, layer, tmp_path):
     input_shape = (data[0].shape[1],)
     cfg_model, _ = _save_model_config(model, base_path=filepath, input_shape=input_shape)
     cfg_model = _path2str(cfg_model)
-    cfg_model = ModelConfig(**cfg_model).dict()
+    cfg_model = ModelConfig(**cfg_model).model_dump()
     assert tmp_path.joinpath('model').is_dir()
     assert tmp_path.joinpath('model/model.h5').is_file()
 

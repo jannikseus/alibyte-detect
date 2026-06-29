@@ -30,9 +30,9 @@ def validate_config(cfg: dict, resolved: bool = False) -> dict:
     # Validate detector specific config
     if detector_name in DETECTOR_CONFIGS.keys():
         if resolved:
-            cfg = DETECTOR_CONFIGS_RESOLVED[detector_name](**cfg).dict()
+            cfg = DETECTOR_CONFIGS_RESOLVED[detector_name](**cfg).model_dump()
         else:
-            cfg = DETECTOR_CONFIGS[detector_name](**cfg).dict()
+            cfg = DETECTOR_CONFIGS[detector_name](**cfg).model_dump()
     else:
         raise ValueError(f'Loading the {detector_name} detector from a config.toml is not yet supported.')
 

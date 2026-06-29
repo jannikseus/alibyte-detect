@@ -1011,7 +1011,7 @@ def test_save_kernel(kernel, backend, tmp_path):  # noqa: F811
     filepath = tmp_path
     filename = Path('mykernel')
     cfg_kernel = _save_kernel_config(kernel, filepath, filename)
-    cfg_kernel = KernelConfig(**cfg_kernel).dict()  # Pass through validator to test, and coerce sigma to Tensor
+    cfg_kernel = KernelConfig(**cfg_kernel).model_dump()  # Pass through validator to test, and coerce sigma to Tensor
     if kernel.__class__.__name__ == 'GaussianRBF':
         assert cfg_kernel['src'] == '@utils.' + backend + '.kernels.GaussianRBF'
     else:
@@ -1076,8 +1076,8 @@ def test_save_deepkernel(data, deep_kernel, backend, tmp_path):  # noqa: F811
     cfg_kernel = _save_kernel_config(deep_kernel, filepath, filename)
     cfg_kernel['proj'], _ = _save_model_config(cfg_kernel['proj'], base_path=filepath, input_shape=input_shape)
     cfg_kernel = _path2str(cfg_kernel)
-    cfg_kernel['proj'] = ModelConfig(**cfg_kernel['proj']).dict()  # Pass thru ModelConfig to set `layers` etc
-    cfg_kernel = DeepKernelConfig(**cfg_kernel).dict()  # pydantic validation
+    cfg_kernel['proj'] = ModelConfig(**cfg_kernel['proj']).model_dump()  # Pass thru ModelConfig to set `layers` etc
+    cfg_kernel = DeepKernelConfig(**cfg_kernel).model_dump()  # pydantic validation
     assert cfg_kernel['proj']['src'] == 'model'
     assert cfg_kernel['proj']['custom_objects'] is None
     assert cfg_kernel['proj']['layer'] is None
@@ -1116,7 +1116,7 @@ def test_save_preprocess_drift(data, preprocess_fn, tmp_path, backend):
     input_shape = (X_ref.shape[1],)
     cfg_preprocess = _save_preprocess_config(preprocess_fn, input_shape=input_shape, filepath=filepath)
     cfg_preprocess = _path2str(cfg_preprocess)
-    cfg_preprocess = PreprocessConfig(**cfg_preprocess).dict()  # pydantic validation
+    cfg_preprocess = PreprocessConfig(**cfg_preprocess).model_dump()  # pydantic validation
     assert cfg_preprocess['src'] == '@cd.' + registry_str + '.preprocess.preprocess_drift'
     assert cfg_preprocess['model']['src'] == 'preprocess_fn/model'
     # TODO - check layer details here once implemented
@@ -1140,7 +1140,7 @@ def test_save_preprocess_custom(preprocess_fn, tmp_path):
     filepath = tmp_path
     cfg_preprocess = _save_preprocess_config(preprocess_fn, input_shape=None, filepath=filepath)
     cfg_preprocess = _path2str(cfg_preprocess)
-    cfg_preprocess = PreprocessConfig(**cfg_preprocess).dict()  # pydantic validation
+    cfg_preprocess = PreprocessConfig(**cfg_preprocess).model_dump()  # pydantic validation
 
     assert tmp_path.joinpath(cfg_preprocess['src']).is_file()
     assert cfg_preprocess['src'] == os.path.join('preprocess_fn', 'function.dill')
@@ -1173,7 +1173,7 @@ def test_save_preprocess_nlp(data, preprocess_fn, tmp_path, backend):
                                              input_shape=(768,),  # hardcoded to bert-base-cased for now
                                              filepath=filepath)
     cfg_preprocess = _path2str(cfg_preprocess)
-    cfg_preprocess = PreprocessConfig(**cfg_preprocess).dict()  # pydantic validation
+    cfg_preprocess = PreprocessConfig(**cfg_preprocess).model_dump()  # pydantic validation
     assert cfg_preprocess['src'] == '@cd.' + registry_str + '.preprocess.preprocess_drift'
     assert cfg_preprocess['embedding']['src'] == 'preprocess_fn/embedding'
     assert cfg_preprocess['tokenizer']['src'] == 'preprocess_fn/tokenizer'

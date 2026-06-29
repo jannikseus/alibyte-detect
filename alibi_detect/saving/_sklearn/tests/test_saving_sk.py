@@ -20,7 +20,7 @@ def test_save_model_sk(data, model, tmp_path):
     filepath = tmp_path
     cfg_model, _ = _save_model_config(model, base_path=filepath)
     cfg_model = _path2str(cfg_model)
-    cfg_model = ModelConfig(**cfg_model).dict()
+    cfg_model = ModelConfig(**cfg_model).model_dump()
     assert tmp_path.joinpath('model').is_dir()
     assert tmp_path.joinpath('model/model.joblib').is_file()
 

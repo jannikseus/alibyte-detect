@@ -16,7 +16,7 @@ The `resolved` kwarg of :func:`~alibi_detect.utils.validate.validate_config` det
 from typing import Callable, Dict, List, Optional, Type, Union, Any
 
 import numpy as np
-from pydantic import BaseModel, validator
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from alibi_detect.utils.frameworks import Framework
 from alibi_detect.utils._types import (Literal, supported_models_all, supported_models_tf,
@@ -84,9 +84,10 @@ class CustomBaseModel(BaseModel):
     """
     Base pydantic model schema. The default pydantic settings are set here.
     """
-    class Config:
-        arbitrary_types_allowed = True  # since we have np.ndarray's etc
-        extra = 'forbid'  # Forbid extra fields so that we catch misspelled fields
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,  # since we have np.ndarray's etc
+        extra='forbid'  # Forbid extra fields so that we catch misspelled fields
+    )
 
 
 # Custom BaseModel with additional kwarg's allowed
@@ -94,9 +95,10 @@ class CustomBaseModelWithKwargs(BaseModel):
     """
     Base pydantic model schema. The default pydantic settings are set here.
     """
-    class Config:
-        arbitrary_types_allowed = True  # since we have np.ndarray's etc
-        extra = 'allow'  # Allow extra fields
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,  # since we have np.ndarray's etc
+        extra='allow'  # Allow extra fields
+    )
 
 
 class MetaData(CustomBaseModel):
@@ -115,7 +117,7 @@ class DetectorConfig(CustomBaseModel):
     # Note: Although not all detectors have a backend, we define in base class as `backend` also determines
     #  whether tf or torch models used for preprocess_fn.
     # backend validation (only applied if the detector config has a `backend` field
-    _validate_backend = validator('backend', allow_reuse=True, pre=False, check_fields=False)(validate_framework)
+    _validate_backend = field_validator('backend', check_fields=False)(validate_framework)
 
 
 class ModelConfig(CustomBaseModel):
@@ -159,7 +161,7 @@ class ModelConfig(CustomBaseModel):
     Only applies to 'tensorflow' and 'pytorch' models.
     """
     # Validators
-    _validate_flavour = validator('flavour', allow_reuse=True, pre=False)(validate_framework)
+    _validate_flavour = field_validator('flavour')(validate_framework)
 
 
 class EmbeddingConfig(CustomBaseModel):
@@ -198,7 +200,7 @@ class EmbeddingConfig(CustomBaseModel):
     (relative to the `config.toml` file, or absolute).
     """
     # Validators
-    _validate_flavour = validator('flavour', allow_reuse=True, pre=False)(validate_framework)
+    _validate_flavour = field_validator('flavour')(validate_framework)
 
 
 class TokenizerConfig(CustomBaseModel):
@@ -370,8 +372,8 @@ class KernelConfig(CustomBaseModelWithKwargs):
     :func:`~alibi_detect.utils.tensorflow.kernels.sigma_median`.
     """
     # Validators
-    _validate_flavour = validator('flavour', allow_reuse=True, pre=False)(validate_framework)
-    _coerce_sigma2tensor = validator('sigma', allow_reuse=True, pre=False)(coerce_2_tensor)
+    _validate_flavour = field_validator('flavour')(validate_framework)
+    _coerce_sigma2tensor = field_validator('sigma')(coerce_2_tensor)
 
 
 class DeepKernelConfig(CustomBaseModel):
@@ -1089,7 +1091,7 @@ class CVMDriftOnlineConfig(DriftDetectorConfig):
     verbose: bool = True
 
     # validators
-    _coerce_int2list = validator('window_sizes', allow_reuse=True, pre=True)(coerce_int2list)
+    _coerce_int2list = field_validator('window_sizes', mode='before')(coerce_int2list)
 
 
 class CVMDriftOnlineConfigResolved(DriftDetectorConfigResolved):
@@ -1109,7 +1111,7 @@ class CVMDriftOnlineConfigResolved(DriftDetectorConfigResolved):
     verbose: bool = True
 
     # validators
-    _coerce_int2list = validator('window_sizes', allow_reuse=True, pre=True)(coerce_int2list)
+    _coerce_int2list = field_validator('window_sizes', mode='before')(coerce_int2list)
 
 
 class FETDriftOnlineConfig(DriftDetectorConfig):
@@ -1131,7 +1133,7 @@ class FETDriftOnlineConfig(DriftDetectorConfig):
     verbose: bool = True
 
     # validators
-    _coerce_int2list = validator('window_sizes', allow_reuse=True, pre=True)(coerce_int2list)
+    _coerce_int2list = field_validator('window_sizes', mode='before')(coerce_int2list)
 
 
 class FETDriftOnlineConfigResolved(DriftDetectorConfigResolved):
@@ -1153,7 +1155,7 @@ class FETDriftOnlineConfigResolved(DriftDetectorConfigResolved):
     verbose: bool = True
 
     # validators
-    _coerce_int2list = validator('window_sizes', allow_reuse=True, pre=True)(coerce_int2list)
+    _coerce_int2list = field_validator('window_sizes', mode='before')(coerce_int2list)
 
 
 # The uncertainty detectors don't inherit from DriftDetectorConfig since their kwargs are a little different from the
