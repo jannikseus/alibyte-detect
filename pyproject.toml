@@ -1,0 +1,145 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alibyte-detect"
+version = '0.12.0'
+description = "Algorithms for outlier detection, concept drift and metrics."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache 2.0" }
+authors = [
+    { name = "Seldon Technologies Ltd.", email = "hello@seldon.io" },
+    { name = "Jannik Seus", email = "jannik.seus@schott.com" },
+]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "matplotlib",
+    "numpy>=2.0.0",
+    "pandas",
+    "Pillow",
+    "opencv-python",
+    "scipy",
+    "scikit-image",
+    "scikit-learn",
+    "transformers",
+    "dill",
+    "tqdm",
+    "requests",
+    "pydantic",
+    "toml",
+    "catalogue",
+    "numba",
+    "typing-extensions",
+]
+
+[project.optional-dependencies]
+prophet = [
+    "prophet",
+]
+torch = [
+    "torch",
+]
+tensorflow = [
+    "tensorflow_probability",
+    "tensorflow",
+]
+keops = [
+    "pykeops",
+    "torch",
+]
+all = [
+    "prophet",
+    "tensorflow_probability",
+    "tensorflow",
+    "pykeops",
+    "torch",
+]
+
+[project.urls]
+Homepage = "https://github.com/jannikseus/alibi-detect"
+
+[dependency-groups]
+dev = [
+    "flake8",
+    "mypy",
+    "types-requests",
+    "types-toml",
+    "pytest",
+    "pytest-cov",
+    "pytest-xdist",
+    "pytest_cases",
+    "pytest-randomly",
+    "pytest-custom_exit_code",
+    "pytest-timeout",
+    "jupytext",
+    "ipykernel",
+    "nbconvert",
+    "ipywidgets",
+    "pre-commit",
+    "tox",
+    "twine",
+    "packaging",
+    "xgboost",
+]
+docs = [
+    "sphinx",
+    "sphinx-autodoc-typehints",
+    "sphinx-rtd-theme",
+    "sphinxcontrib-apidoc",
+    "sphinxcontrib-bibtex",
+    "myst-parser",
+    "nbsphinx",
+    "sphinx_design",
+    "ipykernel",
+    "ipython",
+    "numpy>=2.0.0",
+    "pandas",
+    "matplotlib",
+    "typing-extensions",
+]
+
+[tool.setuptools]
+include-package-data = true
+zip-safe = false
+
+[tool.setuptools.packages.find]
+include = ["alibi_detect*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "alibi_detect.version.__version__" }
+
+[project.entry-points."pytest_randomly.random_seeder"]
+reseed = "alibi_detect.utils._random:set_seed"
+
+[tool.pytest.ini_options]
+addopts = "--tb native -W ignore --cov=alibi_detect --durations=50 --durations-min=1.0"
+
+[tool.mypy]
+ignore_missing_imports = true
+strict_optional = false
+show_error_codes = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[tool.flake8]
+max-line-length = 120
+exclude = [
+    "doc/source/conf.py",
+    ".eggs/",
+]
+
+[tool.ruff.lint]
+select = ["NPY201"]

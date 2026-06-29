@@ -4,7 +4,7 @@ install: ## Install package in editable mode with all the dependencies
 
 .PHONY: test
 test: ## Run all tests
-	python setup.py test
+	pytest
 
 .PHONY: lint
 lint: ## Check linting according to the flake8 configuration in setup.cfg
@@ -34,7 +34,7 @@ clean_docs: ## Clean the documentation build
 
 .PHONY: build_pypi
 build_pypi: ## Build the Python package
-	python setup.py sdist bdist_wheel
+	python -m build
 
 .PHONY: push_pypi_test
 push_pypi_test: ## Upload the Python package to the test PyPI registry

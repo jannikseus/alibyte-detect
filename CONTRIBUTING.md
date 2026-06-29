@@ -195,7 +195,7 @@ correct errors are raised dependent on the environment. Developers can run these
 `alibi_detect/tests/test_dep_mangement.py`. If implementing functionality that is dependent on a new optional dependency
 then you will need to:
 
-1. Add it to `extras_require` in `setup.py`.
+1. Add it to `[project.optional-dependencies]` in `pyproject.toml`.
 2. Create a new `tox` environment in `setup.cfg` with the new dependency.
 3. Add a new dependency mapping to `ERROR_TYPES` in `alibi_detect/utils/missing_optional_dependency.py`. 
 4. Make sure any public functionality is protected by the `import_optional` function.
